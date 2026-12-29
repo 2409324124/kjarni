@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Faster CPU inference on x86-64** (#543). Clear the upper vector registers
+  after faer matrix products to avoid AVX/SSE transition penalties in scalar
+  operations such as attention softmax.
+
 ## 0.9.7
 
 - **Q8_0 on the GPU from float weights** (#511). A model loaded on the GPU
