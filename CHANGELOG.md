@@ -28,6 +28,35 @@
   `T5Model::from_bytes` load from memory, and
   `tokenizer::from_dir::marian_tokenizer_from_bytes` builds the tokenizer.
 
+- **Clustering** (#355). `kjarni::cluster` groups vectors, such as
+  embeddings, into themes and names the member that stands for each, the one
+  closest in direction to the group's mean: scikit-learn's
+  `AgglomerativeClustering(metric="cosine", linkage="average")`, stopped at a
+  distance (`Cut::Distance`) or a number of groups (`Cut::Count`). Its
+  clusters are scikit-learn's at six distances and seven counts. It needs no
+  model, and is in the C ABI (`kjarni_cluster`), Python (`kjarni.cluster`),
+  C# (`Clustering.ByDistance`, `ByCount`), Go (`ClusterByDistance`,
+  `ClusterByCount`), C++ (`kjarni::cluster_by_distance`, `cluster_by_count`)
+  and the browser build (`cluster`). 5,000 vectors of 384 numbers take about
+  2 s and 50 MB for the distance table.
+
+- **Streamed Whisper transcripts keep every character whole** (#551). A
+  character whose bytes span several of Whisper's tokens, as most do in
+  Hindi, Chinese, Japanese, Korean and Thai, came out of `kjarni transcribe`
+  and the streaming APIs as replacement characters; each token's text is now
+  passed on once its characters are complete, and the stream joins to the
+  transcript `--no-stream` writes.
+
+- **Hindi reads words in Latin letters; French and the others read units
+  and spaced times** (#553). A Hindi voice skipped an English word such as
+  "laptop" in Hindi text, and "Ok" alone was "nothing to speak"; such a word
+  is now read in British English, as Kokoro's own pipeline reads it, and
+  spelled out letter by letter where no English dictionary is loaded. French
+  `18 h 30` and `18 h` read their "heures". A unit after a number (`kg`, `g`,
+  `km`, `m`, `cm`, `mm`, `l`, `ml`, `h`, `min`) is read as its word in
+  Spanish, Portuguese, Italian, French and Hindi, in the number and gender
+  the number needs: `2,5 kg` is "dos coma cinco kilos", `1 h` "una hora".
+
 - **Faster CPU inference on x86-64** (#543). Clear the upper vector registers
   after faer matrix products to avoid AVX/SSE transition penalties in scalar
   operations such as attention softmax.
