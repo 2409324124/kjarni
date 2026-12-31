@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Speaker diarization in the browser** (#348). `kjarni-wasm` has
+  `WasmDiarizer`, Nemotron 3 Diarization on the CPU, and in a `wasm-gpu`
+  build `WasmGpuDiarizer`, with its transformer on WebGPU: both give the turns
+  transformers gives on the two-speaker fixture, and on WebGPU the CPU's
+  probabilities to within 2e-3. 35 seconds took 5.8 s on the CPU and 0.8 s on
+  an RTX A2000. `label_speakers` gives each transcript segment the speaker it
+  overlaps longest. `NemotronDiarizer` loads from memory with
+  `from_safetensors_bytes` and `from_safetensors_bytes_on`, has
+  `speaker_probabilities_async` and `speaker_probabilities_with_async`, and
+  loads only the GPU copy of its transformer's layers when it runs on the GPU.
+
 - **Faster CPU inference on x86-64** (#543). Clear the upper vector registers
   after faer matrix products to avoid AVX/SSE transition penalties in scalar
   operations such as attention softmax.
